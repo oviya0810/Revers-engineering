@@ -1,0 +1,63 @@
+{
+  "accuracy": 1.0,
+  "precision": 1.0,
+  "recall": 1.0,
+  "f1_score": 1.0,
+  "roc_auc": 1.0,
+  "cv_f1_mean": 1.0,
+  "cv_f1_std": 0.0,
+  "confusion_matrix": [
+    [
+      150,
+      0
+    ],
+    [
+      0,
+      150
+    ]
+  ],
+  "top_features": [
+    [
+      "num_high_permissions",
+      0.2554248939409906
+    ],
+    [
+      "num_high_apis",
+      0.24429144959432864
+    ],
+    [
+      "num_dangerous_permissions",
+      0.12787934079730315
+    ],
+    [
+      "num_suspicious_apis",
+      0.08925666702843334
+    ],
+    [
+      "num_medium_permissions",
+      0.07789955207999184
+    ],
+    [
+      "num_permissions",
+      0.052089140425087326
+    ],
+    [
+      "has_sms_receive",
+      0.04031040602377709
+    ],
+    [
+      "has_boot_completed",
+      0.023460909710101892
+    ],
+    [
+      "has_install_packages",
+      0.021974435432672232
+    ],
+    [
+      "has_accessibility",
+      0.016861806550180804
+    ]
+  ],
+  "train_samples": 900,
+  "test_samples": 300
+}

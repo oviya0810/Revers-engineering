@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>APK Malware Analyzer — Project Documentation</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Sora:wght@300;400;600;800&display=swap');
+
+  :root {
+    --bg:      #0d1117;
+    --surface: #161b22;
+    --border:  #30363d;
+    --accent:  #21d4a0;
+    --text:    #e6edf3;
+    --muted:   #8b949e;
+    --red:     #ff6b6b;
+    --orange:  #ff9f43;
+    --yellow:  #ffd93d;
+    --blue:    #74b9ff;
+    --purple:  #b48eff;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Sora', sans-serif;
+    font-size: 14px;
+    line-height: 1.7;
+    padding: 40px 20px;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  /* ── Hero ── */
+  .hero {
+    text-align: center;
+    padding: 60px 40px;
+    background: linear-gradient(135deg, #0d1117 0%, #161b22 60%, #1a2332 100%);
+    border: 1px solid var(--accent);
+    border-radius: 16px;
+    margin-bottom: 48px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -60%; left: -30%;
+    width: 160%; height: 200%;
+    background: radial-gradient(circle at 40% 50%, rgba(33,212,160,0.10) 0%, transparent 60%);
+    pointer-events: none;
+  }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(33,212,160,0.12);
+    border: 1px solid var(--accent);
+    border-radius: 20px;
+    padding: 4px 16px;
+    font-size: 11px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 20px;
+  }
+  .hero h1 {
+    font-size: 2.8rem;
+    font-weight: 800;
+    color: var(--accent);
+    margin-bottom: 12px;
+  }
+  .hero p { color: var(--muted); font-size: 1rem; }
+
+  /* ── Section ── */
+  h2 {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--text);
+    border-left: 4px solid var(--accent);
+    padding-left: 14px;
+    margin: 48px 0 20px;
+  }
+  h3 { font-size: 1.05rem; font-weight: 600; color: var(--accent); margin: 24px 0 10px; }
+
+  /* ── Architecture diagram ── */
+  .arch {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 32px;
+    overflow-x: auto;
+  }
+
+  .arch-svg { width: 100%; max-width: 1000px; display: block; margin: 0 auto; }
+
+  /* ── Code blocks ── */
+  pre {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px;
+    overflow-x: auto;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12.5px;
+    line-height: 1.6;
+    color: #cdd9e5;
+  }
+  code { font-family: 'JetBrains Mono', monospace; font-size: 12.5px; }
+  .token-green  { color: #56d364; }
+  .token-blue   { color: var(--blue); }
+  .token-orange { color: var(--orange); }
+  .token-purple { color: var(--purple); }
+  .token-red    { color: var(--red); }
+  .token-grey   { color: var(--muted); }
+
+  /* ── Cards ── */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 16px;
+    margin-bottom: 8px;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+  }
+  .card .icon { font-size: 1.8rem; margin-bottom: 10px; }
+  .card h4 { font-size: 0.95rem; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+  .card p  { font-size: 0.82rem; color: var(--muted); }
+
+  /* ── Table ── */
+  table { width: 100%; border-collapse: collapse; margin-bottom: 8px; }
+  th {
+    background: #1c2333;
+    color: var(--accent);
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: .1em;
+    padding: 10px 14px;
+    text-align: left;
+  }
+  td {
+    padding: 9px 14px;
+    font-size: 0.83rem;
+    color: var(--text);
+    border-bottom: 1px solid var(--border);
+  }
+  tr:nth-child(even) td { background: rgba(255,255,255,0.02); }
+
+  /* ── Steps ── */
+  .steps { counter-reset: step; }
+  .step {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 14px;
+    align-items: flex-start;
+  }
+  .step-num {
+    counter-increment: step;
+    flex-shrink: 0;
+    width: 32px; height: 32px;
+    background: var(--accent);
+    color: var(--bg);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 0.85rem;
+  }
+  .step-body { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 14px 18px; flex: 1; }
+  .step-body strong { color: var(--accent); }
+
+  /* ── Badge ── */
+  .badge {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+  }
+  .badge-red    { background: #3d0d0d; color: var(--red);    border: 1px solid var(--red); }
+  .badge-orange { background: #3d1e0d; color: var(--orange); border: 1px solid var(--orange); }
+  .badge-green  { background: #0d3d1e; color: var(--accent); border: 1px solid var(--accent); }
+  .badge-blue   { background: #0d1e3d; color: var(--blue);   border: 1px solid var(--blue); }
+
+  /* ── Disclaimer ── */
+  .disclaimer {
+    background: #1c1208;
+    border-left: 4px solid var(--orange);
+    border-radius: 8px;
+    padding: 16px 20px;
+    color: var(--muted);
+    font-size: 0.82rem;
+    margin-top: 48px;
+  }
+  .disclaimer strong { color: var(--orange); }
+</style>
+</head>
+<body>
+
+<!-- ── Hero ── -->
+<div class="hero">
+  <div class="hero-badge">Final Year Project · Security · Research</div>
+  <h1>🛡️ Android APK Malware Analyzer</h1>
+  <p>Reverse Engineering & Static Malware Analysis Platform<br>
+     Built with Python · Streamlit · Androguard · scikit-learn · ReportLab</p>
+</div>
+
+<!-- ── Architecture ── -->
+<h2>🏗️ Project Architecture</h2>
+<div class="arch">
+<svg class="arch-svg" viewBox="0 0 960 620" xmlns="http://www.w3.org/2000/svg" font-family="'JetBrains Mono', monospace">
+  <defs>
+    <marker id="arr" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#21d4a0"/>
+    </marker>
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="3" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <!-- Background grid -->
+  <rect width="960" height="620" fill="#161b22" rx="10"/>
+  <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+    <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#21262d" stroke-width="0.5"/>
+  </pattern>
+  <rect width="960" height="620" fill="url(#grid)" rx="10"/>
+
+  <!-- ── LAYER LABELS ── -->
+  <text x="22" y="100" fill="#30363d" font-size="10" transform="rotate(-90,22,100)">USER</text>
+  <text x="22" y="230" fill="#30363d" font-size="10" transform="rotate(-90,22,230)">INTERFACE</text>
+  <text x="22" y="390" fill="#30363d" font-size="10" transform="rotate(-90,22,390)">ANALYSIS</text>
+  <text x="22" y="555" fill="#30363d" font-size="10" transform="rotate(-90,22,555)">OUTPUT</text>
+
+  <!-- Horizontal dividers -->
+  <line x1="44" y1="170" x2="920" y2="170" stroke="#21262d" stroke-width="1" stroke-dasharray="4,4"/>
+  <line x1="44" y1="430" x2="920" y2="430" stroke="#21262d" stroke-width="1" stroke-dasharray="4,4"/>
+
+  <!-- ── LAYER 1: User ── -->
+  <!-- APK Upload -->
+  <rect x="60" y="40" width="180" height="100" rx="10" fill="#0d1117" stroke="#21d4a0" stroke-width="1.5" filter="url(#glow)"/>
+  <text x="150" y="78" fill="#21d4a0" font-size="22" text-anchor="middle">📱</text>
+  <text x="150" y="98" fill="#e6edf3" font-size="11" text-anchor="middle" font-weight="bold">APK Upload</text>
+  <text x="150" y="115" fill="#8b949e" font-size="9" text-anchor="middle">Streamlit File Uploader</text>
+  <text x="150" y="130" fill="#8b949e" font-size="9" text-anchor="middle">app.py</text>
+
+  <!-- ── LAYER 2: Interface ── -->
+  <!-- Streamlit UI -->
+  <rect x="60" y="200" width="840" height="200" rx="10" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+  <text x="480" y="225" fill="#8b949e" font-size="10" text-anchor="middle" letter-spacing="2">STREAMLIT WEB INTERFACE  ·  app.py</text>
+
+  <!-- Tab boxes -->
+  <rect x="80"  y="240" width="140" height="130" rx="8" fill="#161b22" stroke="#30363d"/>
+  <text x="150" y="265" fill="#74b9ff" font-size="11" text-anchor="middle">📋</text>
+  <text x="150" y="285" fill="#e6edf3" font-size="9.5" text-anchor="middle" font-weight="bold">APK Details</text>
+  <text x="150" y="302" fill="#8b949e" font-size="8" text-anchor="middle">Package info</text>
+  <text x="150" y="316" fill="#8b949e" font-size="8" text-anchor="middle">Permissions</text>
+  <text x="150" y="330" fill="#8b949e" font-size="8" text-anchor="middle">Components</text>
+  <text x="150" y="344" fill="#8b949e" font-size="8" text-anchor="middle">Hashes</text>
+
+  <rect x="240" y="240" width="140" height="130" rx="8" fill="#161b22" stroke="#30363d"/>
+  <text x="310" y="265" fill="#ff9f43" font-size="11" text-anchor="middle">🔐</text>
+  <text x="310" y="285" fill="#e6edf3" font-size="9.5" text-anchor="middle" font-weight="bold">Security Analysis</text>
+  <text x="310" y="302" fill="#8b949e" font-size="8" text-anchor="middle">Danger perms</text>
+  <text x="310" y="316" fill="#8b949e" font-size="8" text-anchor="middle">Suspicious APIs</text>
+  <text x="310" y="330" fill="#8b949e" font-size="8" text-anchor="middle">Network indicators</text>
+  <text x="310" y="344" fill="#8b949e" font-size="8" text-anchor="middle">Warnings</text>
+
+  <rect x="400" y="240" width="140" height="130" rx="8" fill="#161b22" stroke="#30363d"/>
+  <text x="470" y="265" fill="#b48eff" font-size="11" text-anchor="middle">🤖</text>
+  <text x="470" y="285" fill="#e6edf3" font-size="9.5" text-anchor="middle" font-weight="bold">ML Prediction</text>
+  <text x="470" y="302" fill="#8b949e" font-size="8" text-anchor="middle">Benign / Malware</text>
+  <text x="470" y="316" fill="#8b949e" font-size="8" text-anchor="middle">Confidence score</text>
+  <text x="470" y="330" fill="#8b949e" font-size="8" text-anchor="middle">Feature vector</text>
+  <text x="470" y="344" fill="#8b949e" font-size="8" text-anchor="middle">Feature importance</text>
+
+  <rect x="560" y="240" width="140" height="130" rx="8" fill="#161b22" stroke="#30363d"/>
+  <text x="630" y="265" fill="#21d4a0" font-size="11" text-anchor="middle">📊</text>
+  <text x="630" y="285" fill="#e6edf3" font-size="9.5" text-anchor="middle" font-weight="bold">Charts</text>
+  <text x="630" y="302" fill="#8b949e" font-size="8" text-anchor="middle">Risk gauge</text>
+  <text x="630" y="316" fill="#8b949e" font-size="8" text-anchor="middle">Permission bars</text>
+  <text x="630" y="330" fill="#8b949e" font-size="8" text-anchor="middle">API pie chart</text>
+  <text x="630" y="344" fill="#8b949e" font-size="8" text-anchor="middle">Confidence bar</text>
+
+  <rect x="720" y="240" width="140" height="130" rx="8" fill="#161b22" stroke="#30363d"/>
+  <text x="790" y="265" fill="#ffd93d" font-size="11" text-anchor="middle">🎓</text>
+  <text x="790" y="285" fill="#e6edf3" font-size="9.5" text-anchor="middle" font-weight="bold">Model Metrics</text>
+  <text x="790" y="302" fill="#8b949e" font-size="8" text-anchor="middle">Accuracy / F1</text>
+  <text x="790" y="316" fill="#8b949e" font-size="8" text-anchor="middle">ROC-AUC</text>
+  <text x="790" y="330" fill="#8b949e" font-size="8" text-anchor="middle">Confusion matrix</text>
+  <text x="790" y="344" fill="#8b949e" font-size="8" text-anchor="middle">CV scores</text>
+
+  <!-- ── LAYER 3: Analysis modules ── -->
+  <!-- APKAnalyzer -->
+  <rect x="60"  y="460" width="220" height="130" rx="10" fill="#0d1117" stroke="#ff9f43" stroke-width="1.5"/>
+  <text x="170" y="490" fill="#ff9f43" font-size="11" text-anchor="middle" font-weight="bold">apk_analyzer.py</text>
+  <text x="170" y="508" fill="#8b949e" font-size="8.5" text-anchor="middle">Androguard / zip fallback</text>
+  <text x="170" y="524" fill="#56d364" font-size="8" text-anchor="middle">• Permission analysis</text>
+  <text x="170" y="539" fill="#56d364" font-size="8" text-anchor="middle">• Suspicious API detection</text>
+  <text x="170" y="554" fill="#56d364" font-size="8" text-anchor="middle">• URL / IP extraction</text>
+  <text x="170" y="569" fill="#56d364" font-size="8" text-anchor="middle">• Risk score calculator</text>
+
+  <!-- ModelTraining -->
+  <rect x="320" y="460" width="220" height="130" rx="10" fill="#0d1117" stroke="#b48eff" stroke-width="1.5"/>
+  <text x="430" y="490" fill="#b48eff" font-size="11" text-anchor="middle" font-weight="bold">model_training.py</text>
+  <text x="430" y="508" fill="#8b949e" font-size="8.5" text-anchor="middle">Random Forest · scikit-learn</text>
+  <text x="430" y="524" fill="#56d364" font-size="8" text-anchor="middle">• Synthetic dataset gen</text>
+  <text x="430" y="539" fill="#56d364" font-size="8" text-anchor="middle">• RF classifier training</text>
+  <text x="430" y="554" fill="#56d364" font-size="8" text-anchor="middle">• Cross-validation</text>
+  <text x="430" y="569" fill="#56d364" font-size="8" text-anchor="middle">• predict() function</text>
+
+  <!-- ReportGenerator -->
+  <rect x="580" y="460" width="220" height="130" rx="10" fill="#0d1117" stroke="#21d4a0" stroke-width="1.5"/>
+  <text x="690" y="490" fill="#21d4a0" font-size="11" text-anchor="middle" font-weight="bold">report_generator.py</text>
+  <text x="690" y="508" fill="#8b949e" font-size="8.5" text-anchor="middle">ReportLab / text fallback</text>
+  <text x="690" y="524" fill="#56d364" font-size="8" text-anchor="middle">• Formatted PDF tables</text>
+  <text x="690" y="539" fill="#56d364" font-size="8" text-anchor="middle">• Risk badges + colors</text>
+  <text x="690" y="554" fill="#56d364" font-size="8" text-anchor="middle">• Full analysis summary</text>
+  <text x="690" y="569" fill="#56d364" font-size="8" text-anchor="middle">• Disclaimer page</text>
+
+  <!-- Dataset box -->
+  <rect x="820" y="460" width="100" height="60" rx="8" fill="#0d1117" stroke="#30363d"/>
+  <text x="870" y="485" fill="#ffd93d" font-size="11" text-anchor="middle">🗄️</text>
+  <text x="870" y="502" fill="#8b949e" font-size="8" text-anchor="middle">dataset/</text>
+  <text x="870" y="515" fill="#8b949e" font-size="8" text-anchor="middle">apk_dataset.csv</text>
+
+  <!-- ── ARROWS ── -->
+  <!-- APK Upload → APKAnalyzer -->
+  <line x1="150" y1="140" x2="150" y2="198" stroke="#21d4a0" stroke-width="1.5" marker-end="url(#arr)" stroke-dasharray="4,2"/>
+
+  <!-- Streamlit tabs → APKAnalyzer -->
+  <line x1="200" y1="400" x2="170" y2="458" stroke="#ff9f43" stroke-width="1.2" marker-end="url(#arr)"/>
+
+  <!-- Streamlit tabs → ModelTraining -->
+  <line x1="450" y1="400" x2="430" y2="458" stroke="#b48eff" stroke-width="1.2" marker-end="url(#arr)"/>
+
+  <!-- Streamlit tabs → ReportGenerator -->
+  <line x1="660" y1="400" x2="690" y2="458" stroke="#21d4a0" stroke-width="1.2" marker-end="url(#arr)"/>
+
+  <!-- Dataset → ModelTraining -->
+  <line x1="820" y1="490" x2="542" y2="510" stroke="#ffd93d" stroke-width="1.2" marker-end="url(#arr)" stroke-dasharray="4,2"/>
+
+  <!-- APKAnalyzer → ModelTraining (features) -->
+  <line x1="280" y1="520" x2="318" y2="520" stroke="#8b949e" stroke-width="1" marker-end="url(#arr)" stroke-dasharray="3,2"/>
+
+  <!-- Title -->
+  <text x="480" y="28" fill="#21d4a0" font-size="13" text-anchor="middle" font-weight="bold" letter-spacing="2">SYSTEM ARCHITECTURE — APK MALWARE ANALYZER</text>
+</svg>
+</div>
+
+<!-- ── Folder Structure ── -->
+<h2>📁 Folder Structure</h2>
+<pre>apk_analyzer/
+├── <span class="token-green">app.py</span>                  <span class="token-grey"># Streamlit UI — entry point</span>
+├── <span class="token-blue">apk_analyzer.py</span>         <span class="token-grey"># APK static analysis engine</span>
+├── <span class="token-purple">model_training.py</span>       <span class="token-grey"># ML model training & prediction</span>
+├── <span class="token-orange">report_generator.py</span>     <span class="token-grey"># PDF report generation</span>
+├── <span class="token-green">requirements.txt</span>        <span class="token-grey"># Python dependencies</span>
+└── <span class="token-grey">dataset/</span>
+    ├── <span class="token-grey">__init__.py</span>
+    ├── <span class="token-yellow">apk_dataset.csv</span>     <span class="token-grey"># Auto-generated on first run</span>
+    ├── <span class="token-yellow">rf_model.pkl</span>        <span class="token-grey"># Serialised Random Forest</span>
+    └── <span class="token-yellow">model_metrics.json</span>  <span class="token-grey"># Accuracy, F1, ROC-AUC</span></pre>
+
+<!-- ── Dataset format ── -->
+<h2>🗄️ Dataset Format (apk_dataset.csv)</h2>
+<p style="color:var(--muted);margin-bottom:16px">
+  Each row represents one APK sample. The <code>label</code> column: <strong>0 = Benign, 1 = Malware</strong>.
+</p>
+<pre><span class="token-green">num_permissions,num_dangerous_permissions,num_high_permissions,num_medium_permissions,</span>
+<span class="token-green">num_suspicious_apis,num_high_apis,</span>
+<span class="token-blue">has_internet,has_sms_read,has_sms_send,has_sms_receive,</span>
+<span class="token-blue">has_camera,has_record_audio,has_location_fine,has_read_contacts,</span>
+<span class="token-blue">has_read_phone_state,has_call_phone,has_boot_completed,has_install_packages,</span>
+<span class="token-blue">has_device_admin,has_accessibility,has_read_logs,has_write_settings,</span>
+<span class="token-blue">has_system_alert_window,has_disable_keyguard,</span>
+<span class="token-orange">label</span>
+
+<span class="token-grey"># Example rows:</span>
+5,1,0,1,2,0,1,0,0,0,1,0,1,0,1,0,0,0,0,0,0,0,0,0,0  <span class="token-grey"># benign</span>
+18,12,8,4,9,6,1,1,1,1,0,1,1,1,1,1,1,1,1,1,0,1,1,1,1 <span class="token-grey"># malware</span></pre>
+
+<!-- ── Installation ── -->
+<h2>⚙️ Installation & Setup</h2>
+<div class="steps">
+  <div class="step">
+    <div class="step-num">1</div>
+    <div class="step-body">
+      <strong>Clone / download the project</strong><br>
+      <code>git clone &lt;repo&gt; apk_analyzer && cd apk_analyzer</code>
+    </div>
+  </div>
+  <div class="step">
+    <div class="step-num">2</div>
+    <div class="step-body">
+      <strong>Create a virtual environment (recommended)</strong><br>
+      <code>python -m venv venv && source venv/bin/activate</code><br>
+      <span style="color:var(--muted);font-size:0.82rem">Windows: <code>venv\Scripts\activate</code></span>
+    </div>
+  </div>
+  <div class="step">
+    <div class="step-num">3</div>
+    <div class="step-body">
+      <strong>Install dependencies</strong><br>
+      <code>pip install -r requirements.txt</code>
+    </div>
+  </div>
+  <div class="step">
+    <div class="step-num">4</div>
+    <div class="step-body">
+      <strong>Launch the application</strong><br>
+      <code>streamlit run app.py</code><br>
+      <span style="color:var(--muted);font-size:0.82rem">Opens at <code>http://localhost:8501</code></span>
+    </div>
+  </div>
+  <div class="step">
+    <div class="step-num">5</div>
+    <div class="step-body">
+      <strong>Upload an APK</strong> — drag and drop any <code>.apk</code> file into the uploader.
+      The ML model trains automatically on first run (takes ~10 seconds).
+    </div>
+  </div>
+</div>
+
+<!-- ── Module descriptions ── -->
+<h2>🔬 Module Reference</h2>
+<table>
+  <tr><th>File</th><th>Role</th><th>Key Classes / Functions</th></tr>
+  <tr>
+    <td><code>app.py</code></td>
+    <td>Streamlit web interface, orchestration</td>
+    <td>Tabs, charts, KPI cards, file uploader, download button</td>
+  </tr>
+  <tr>
+    <td><code>apk_analyzer.py</code></td>
+    <td>Static APK analysis engine</td>
+    <td><code>APKAnalyzer</code>, <code>analyze()</code>, <code>_check_dangerous_permissions()</code>, <code>_find_suspicious_apis()</code>, <code>_calculate_risk()</code></td>
+  </tr>
+  <tr>
+    <td><code>model_training.py</code></td>
+    <td>ML model training & inference</td>
+    <td><code>train_model()</code>, <code>predict()</code>, <code>load_or_generate_dataset()</code></td>
+  </tr>
+  <tr>
+    <td><code>report_generator.py</code></td>
+    <td>PDF report generation</td>
+    <td><code>generate_pdf_report()</code></td>
+  </tr>
+  <tr>
+    <td><code>dataset/apk_dataset.csv</code></td>
+    <td>Training data (auto-generated)</td>
+    <td>24 binary/count features + label column</td>
+  </tr>
+</table>
+
+<!-- ── Analysis Pipeline ── -->
+<h2>🔄 Analysis Pipeline</h2>
+<div class="card-grid">
+  <div class="card">
+    <div class="icon">📤</div>
+    <h4>1. APK Ingestion</h4>
+    <p>File uploaded via Streamlit, saved to a temporary path, passed to <code>APKAnalyzer</code>.</p>
+  </div>
+  <div class="card">
+    <div class="icon">🔍</div>
+    <h4>2. Manifest Extraction</h4>
+    <p>Androguard (or zip fallback) parses the binary AndroidManifest to extract package info, permissions, and components.</p>
+  </div>
+  <div class="card">
+    <div class="icon">⚠️</div>
+    <h4>3. Permission Analysis</h4>
+    <p>Each permission is checked against a catalogue of 50+ dangerous permissions with severity ratings (CRITICAL → LOW).</p>
+  </div>
+  <div class="card">
+    <div class="icon">🕵️</div>
+    <h4>4. API Pattern Matching</h4>
+    <p>Regex patterns scan DEX bytecode strings for 25+ suspicious API signatures (reflection, shell exec, SMS, crypto, root).</p>
+  </div>
+  <div class="card">
+    <div class="icon">🌐</div>
+    <h4>5. Network Indicator Extraction</h4>
+    <p>URLs (http/https), public IP addresses, and suspicious domains extracted from raw APK bytes.</p>
+  </div>
+  <div class="card">
+    <div class="icon">📊</div>
+    <h4>6. Risk Scoring</h4>
+    <p>Weighted scoring across permissions (severity), API calls, network indicators, and dangerous combinations (e.g. SMS + INTERNET).</p>
+  </div>
+  <div class="card">
+    <div class="icon">🤖</div>
+    <h4>7. ML Classification</h4>
+    <p>24-feature vector fed into a trained Random Forest — outputs Benign/Malware label with probability confidence.</p>
+  </div>
+  <div class="card">
+    <div class="icon">📄</div>
+    <h4>8. PDF Report</h4>
+    <p>ReportLab generates a fully formatted PDF with tables, risk badges, warnings, network indicators, and ML prediction.</p>
+  </div>
+</div>
+
+<!-- ── Risk levels ── -->
+<h2>🎯 Risk Score Levels</h2>
+<table>
+  <tr><th>Score</th><th>Level</th><th>Meaning</th></tr>
+  <tr><td>0 – 9</td>  <td><span class="badge badge-green">SAFE</span></td>    <td>No significant threats detected</td></tr>
+  <tr><td>10 – 24</td><td><span class="badge badge-blue">LOW</span></td>     <td>Minor risk indicators present</td></tr>
+  <tr><td>25 – 44</td><td><span class="badge badge-orange" style="background:#3d320d;color:#ffd93d;border-color:#ffd93d">MEDIUM</span></td>  <td>Moderate risk — review permissions</td></tr>
+  <tr><td>45 – 69</td><td><span class="badge badge-orange">HIGH</span></td>    <td>High risk — multiple danger signs</td></tr>
+  <tr><td>70 – 100</td><td><span class="badge badge-red">CRITICAL</span></td> <td>Very high probability of malicious behaviour</td></tr>
+</table>
+
+<!-- ── Disclaimer ── -->
+<div class="disclaimer">
+  <strong>⚠️ Educational & Research Use Only.</strong>
+  This project is intended solely for academic study of Android security, reverse engineering, 
+  and malware detection techniques. It does not generate, store, or distribute malware. 
+  All analysis is performed locally using static methods on the uploaded file. 
+  Do not use this tool in production security pipelines without proper sandboxing, 
+  legal authority, and additional corroborating analysis tools.
+  <br><br>
+  Built for Final Year Project — "Reverse Engineering and Malware Analysis in Android Application"
+</div>
+
+</body>
+</html>
